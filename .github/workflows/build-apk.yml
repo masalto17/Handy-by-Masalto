@@ -47,6 +47,9 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Fijada: 3.50 depreca package:flutter/material.dart y `flutter analyze`
+          # falla por esos avisos. Subirla junto con la migracion a material_ui.
+          flutter-version: 3.47.5
           cache: true
 
       - name: Prepare .env (demo = mock; real = backend cloud desde secrets)
