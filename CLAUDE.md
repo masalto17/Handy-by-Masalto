@@ -53,7 +53,7 @@ lib/
       presentation/
         bootstrap_error_screen.dart # Pantalla de error de inicialización
 supabase/
-  migrations/                       # 11 migraciones SQL (schema + RLS)
+  migrations/                       # 12 migraciones SQL (schema + RLS)
   functions/                        # Edge functions: livekit-token, transcribe-audio, purge-event-audio
   config.toml                       # Config local de Supabase
   seed_mvp.sql                      # Seed de datos de prueba
@@ -111,7 +111,7 @@ Reconexión: 3 intentos con backoff exponencial (2s, 4s, 6s). Si falla, emite `R
 - **build-apk.yml** — APK Android (dispatch manual o tag `v*`), modo demo o real
 - **deploy-web.yml** — Build web + deploy a Vercel en push a main
 
-Los tres workflows usan `channel: stable` (sin pin de versión). Las dependencias del proyecto (en particular `record`) requieren Dart ≥3.12, por lo que Flutter stable actual es el mínimo funcional.
+Los tres workflows fijan Flutter `3.47.5` (canal stable): desde 3.50 `package:flutter/material.dart` está deprecado y `flutter analyze` falla por esos avisos. Subir la versión junto con la migración a `material_ui`. Las dependencias (en particular `record`) requieren Dart ≥3.12.
 
 ## Convenciones
 

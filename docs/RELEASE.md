@@ -175,3 +175,15 @@ demos rapidas o para quien no puede instalar un APK.
       grabado; política de privacidad publicada.
 - [ ] Purga de audio activa: agendar la Edge Function `purge-event-audio`
       (service role) para borrar audio de eventos cerrados hace más de 30 días.
+
+### 5. Publicar el APK en la landing
+
+La landing descarga siempre `releases/download/handy-latest/handy.apk`. Para
+reemplazarlo: Actions → **Build APK** → *Run workflow* con `demo_mode`
+desmarcado y `publish_release` marcado. El workflow sube el APK a la release
+`handy-latest` y la landing pasa a servir la versión nueva sin tocar la web.
+
+Por defecto **no publica** si el APK salió con firma de debug (sin los secrets
+del paso 4): cada runner genera una clave de debug distinta y esos APK no se
+instalan encima del anterior. `allow_debug_signature` fuerza la publicación
+igual, solo para salir del paso.
