@@ -23,6 +23,14 @@ on:
         description: "APK demo en modo mock (sin backend). Desmarcar para build real cloud."
         type: boolean
         default: true
+      publish_release:
+        description: "Reemplazar el APK de la release handy-latest (el que baja la landing). Solo builds reales."
+        type: boolean
+        default: false
+      allow_debug_signature:
+        description: "Permitir publicar aunque salga con firma de debug (no recomendado: obliga a desinstalar para actualizar)."
+        type: boolean
+        default: false
   push:
     tags:
       - "v*"
@@ -31,6 +39,8 @@ jobs:
   build-apk:
     name: Build Android APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -179,3 +189,26 @@ jobs:
           path: dist/handy.apk
           if-no-files-found: error
           retention-days: 30
+
+      # La landing descarga siempre releases/download/handy-latest/handy.apk,
+      # asi que reemplazar ese archivo actualiza la descarga sin tocar la web.
+      # Nunca se publica un build demo, y por defecto tampoco uno con firma
+      # de debug: cada runner genera una clave de debug distinta, asi que esos
+      # APK no se pueden instalar encima del anterior.
+      - name: Publish to handy-latest release
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_release && !inputs.demo_mode }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_MODE: ${{ steps.signing.outputs.mode }}
+          ALLOW_DEBUG: ${{ inputs.allow_debug_signature }}
+        run: |
+          if [ "${SIGNING_MODE}" != "release" ] && [ "${ALLOW_DEBUG}" != "true" ]; then
+            echo "::error::El APK salio con firma de debug; no se publica. Cargar los secrets de firma (docs/RELEASE.md) o marcar allow_debug_signature."
+            exit 1
+          fi
+          gh release upload handy-latest dist/handy.apk --clobber --repo "${GITHUB_REPOSITORY}"
+          {
+            echo "### Publicado"
+            echo ""
+            echo "APK subido a la release \`handy-latest\` (firma: ${SIGNING_MODE}, commit ${GITHUB_SHA::7})."
+          } >> "$GITHUB_STEP_SUMMARY"

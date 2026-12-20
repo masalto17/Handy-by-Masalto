@@ -53,7 +53,7 @@ lib/
       presentation/
         bootstrap_error_screen.dart # Pantalla de error de inicialización
 supabase/
-  migrations/                       # 11 migraciones SQL (schema + RLS)
+  migrations/                       # 12 migraciones SQL (schema + RLS)
   functions/                        # Edge functions: livekit-token, transcribe-audio, purge-event-audio
   config.toml                       # Config local de Supabase
   seed_mvp.sql                      # Seed de datos de prueba
